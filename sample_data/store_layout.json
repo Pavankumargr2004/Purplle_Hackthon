@@ -1,0 +1,19 @@
+{
+  "stores": {
+    "STORE_BLR_002": {
+      "city": "Bengaluru",
+      "open_hours": {"start": "10:00", "end": "22:00"},
+      "cameras": {
+        "CAM_ENTRY_01": {"coverage": ["ENTRY_THRESHOLD"]},
+        "CAM_FLOOR_01": {"coverage": ["SKINCARE", "MOISTURISER", "FRAGRANCE"]},
+        "CAM_BILLING_01": {"coverage": ["BILLING"]}
+      },
+      "zones": {
+        "SKINCARE": {"grid": [0, 0, 3, 2], "sku_zone": "CLEANSER"},
+        "MOISTURISER": {"grid": [3, 0, 3, 2], "sku_zone": "MOISTURISER"},
+        "FRAGRANCE": {"grid": [0, 2, 3, 2], "sku_zone": "FRAGRANCE"},
+        "BILLING": {"grid": [3, 2, 2, 2], "sku_zone": "CHECKOUT"}
+      }
+    }
+  }
+}

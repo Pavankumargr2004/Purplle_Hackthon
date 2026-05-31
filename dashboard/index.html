@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apex Store Intelligence</title>
+  <style>
+    :root {
+      --bg: #f7f5f8;
+      --surface: #ffffff;
+      --surface-soft: #fbf8fc;
+      --ink: #201724;
+      --muted: #756b7a;
+      --subtle: #a59daa;
+      --line: #ebe5ee;
+      --purple: #71306f;
+      --purple-2: #a33d83;
+      --pink: #d94f86;
+      --green: #13795b;
+      --amber: #b46417;
+      --red: #b52f46;
+      --blue: #286f9a;
+      --shadow: 0 18px 50px rgba(64, 40, 70, .08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(217, 79, 134, .14), transparent 34%),
+        radial-gradient(circle at top right, rgba(113, 48, 111, .12), transparent 30%),
+        linear-gradient(180deg, #fff 0%, var(--bg) 42%, #f5f2f6 100%);
+      font-family: "Google Sans", "Google Sans Text", "Product Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 18px;
+      border-right: 1px solid rgba(235, 229, 238, .9);
+      background: rgba(255, 255, 255, .74);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px 22px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 850;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 14px 28px rgba(113, 48, 111, .24);
+    }
+
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 12px; }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .nav-item.active {
+      color: var(--purple);
+      background: #f6edf5;
+      box-shadow: inset 0 0 0 1px #ecd7e9;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .55;
+    }
+
+    .sidebar-card {
+      margin-top: 22px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #fff, #fbf7fc);
+    }
+
+    .sidebar-card .label { margin-bottom: 10px; }
+    .sidebar-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .content {
+      min-width: 0;
+      padding: 24px clamp(18px, 3vw, 36px) 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .status {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: 0 12px 34px rgba(64, 40, 70, .08);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(19, 121, 91, .13);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .north-star {
+      position: relative;
+      overflow: hidden;
+      min-height: 214px;
+      padding: 26px;
+      border-radius: 22px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(46, 22, 54, .98), rgba(113, 48, 111, .94) 52%, rgba(217, 79, 134, .88)),
+        linear-gradient(90deg, transparent, rgba(255,255,255,.18));
+      box-shadow: var(--shadow);
+    }
+
+    .north-star::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 42px solid rgba(255,255,255,.08);
+    }
+
+    .north-star h2 {
+      position: relative;
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(28px, 4.6vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+      z-index: 1;
+    }
+
+    .north-star p {
+      position: relative;
+      max-width: 690px;
+      margin: 16px 0 0;
+      color: rgba(255,255,255,.78);
+      line-height: 1.55;
+      z-index: 1;
+    }
+
+    .mini-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 214px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow);
+    }
+
+    .mini-panel strong {
+      display: block;
+      margin-top: 14px;
+      color: var(--purple);
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .mini-panel p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card, section {
+      min-width: 0;
+      border: 1px solid rgba(235, 229, 238, .95);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .9);
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      grid-column: span 3;
+      padding: 18px;
+      min-height: 136px;
+    }
+
+    section { padding: 20px; }
+    .wide { grid-column: span 7; }
+    .side { grid-column: span 5; }
+    .full { grid-column: 1 / -1; }
+
+    .label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .value {
+      margin-top: 14px;
+      color: var(--ink);
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .card.accent .value { color: var(--purple); }
+    .card.success .value { color: var(--green); }
+    .card.warning .value { color: var(--amber); }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .funnel-row {
+      display: grid;
+      grid-template-columns: 132px 1fr 58px;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    .funnel-row strong { font-weight: 780; }
+    .funnel-row span { color: var(--muted); text-align: right; font-weight: 760; }
+
+    .bar-track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #f1ecf3;
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      transition: width .35s ease;
+    }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      min-height: 250px;
+    }
+
+    .zone {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 116px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface-soft);
+    }
+
+    .zone strong { color: #4b174f; font-size: 14px; }
+    .zone span { color: #3f3545; font-size: 12px; line-height: 1.4; }
+
+    .anomaly {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 14px 16px;
+      border: 1px solid #f0dfc8;
+      border-left: 4px solid var(--amber);
+      border-radius: 14px;
+      background: #fffaf3;
+      font-size: 13px;
+    }
+
+    .anomaly.CRITICAL {
+      border-color: #f0cfd5;
+      border-left-color: var(--red);
+      background: #fff5f6;
+    }
+
+    .anomaly.INFO {
+      border-color: #d6e8f1;
+      border-left-color: var(--blue);
+      background: #f3f9fc;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 1040px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sidebar-card { display: none; }
+      .summary { grid-template-columns: 1fr; }
+      .card { grid-column: span 6; }
+      .wide, .side { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 680px) {
+      .content { padding: 18px 14px 28px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .nav { grid-template-columns: 1fr 1fr; }
+      .card { grid-column: 1 / -1; }
+      .map { grid-template-columns: 1fr; }
+      .funnel-row { grid-template-columns: 112px 1fr 42px; }
+      .north-star, .mini-panel { border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="brand-title">Apex Intelligence</div>
+          <div class="brand-sub">Retail ops cockpit</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard sections">
+        <div class="nav-item active"><span>Overview</span><span class="nav-dot"></span></div>
+        <div class="nav-item"><span>Funnel</span><span class="nav-dot"></span></div>
+        <div class="nav-item"><span>Heatmap</span><span class="nav-dot"></span></div>
+        <div class="nav-item"><span>Anomalies</span><span class="nav-dot"></span></div>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="label">Store</div>
+        <p>STORE_BLR_002<br>Live session intelligence from CCTV events and POS timing.</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div>
+          <h1>Store Conversion Overview</h1>
+          <div class="subtitle">Track offline journeys, queue pressure, and zone engagement in real time.</div>
+        </div>
+        <div class="status"><span class="dot" id="dot"></span><span id="health">Connecting</span></div>
+      </div>
+
+      <div class="summary">
+        <section class="north-star">
+          <h2>Offline journeys, measured with the clarity of digital funnels.</h2>
+          <p>CCTV movement, billing-zone presence, POS timing, and anomaly evidence are combined into one operator-ready view.</p>
+        </section>
+        <aside class="mini-panel">
+          <div>
+            <div class="label">North Star Conversion</div>
+            <strong id="hero-conversion">0.0%</strong>
+          </div>
+          <p>Matched from billing presence in the five-minute POS attribution window.</p>
+        </aside>
+      </div>
+
+      <div class="grid">
+        <div class="card accent">
+          <div class="label">Unique Visitors</div>
+          <div class="value" id="visitors">0</div>
+          <div class="hint">Staff excluded, re-entry deduped</div>
+        </div>
+        <div class="card success">
+          <div class="label">Conversion Rate</div>
+          <div class="value" id="conversion">0.0%</div>
+          <div class="hint" id="converted">0 converted visitors</div>
+        </div>
+        <div class="card warning">
+          <div class="label">Queue Depth</div>
+          <div class="value" id="queue">0</div>
+          <div class="hint">Peak active checkout pressure</div>
+        </div>
+        <div class="card">
+          <div class="label">Evidence Grade</div>
+          <div class="value" id="confidence">LOW</div>
+          <div class="hint" id="quality">Waiting for sessions</div>
+        </div>
+
+        <section class="wide">
+          <div class="section-head">
+            <h2>Session Funnel</h2>
+            <span class="section-note">Entry to purchase progression</span>
+          </div>
+          <div id="funnel"></div>
+        </section>
+
+        <section class="side">
+          <div class="section-head">
+            <h2>Zone Heatmap</h2>
+            <span class="section-note">Frequency and dwell</span>
+          </div>
+          <div class="map" id="map"></div>
+        </section>
+
+        <section class="full">
+          <div class="section-head">
+            <h2>Operational Anomaly Ledger</h2>
+            <span class="section-note">Active evidence and suggested action</span>
+          </div>
+          <div id="anomalies" class="small">No event evidence yet.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const storeId = "STORE_BLR_002";
+    const api = window.location.origin;
+    const stageLabels = { entry: "Entry", zone_visit: "Zone Visit", billing_queue: "Billing Queue", purchase: "Purchase" };
+
+    function pct(value) { return `${(Number(value || 0) * 100).toFixed(1)}%`; }
+
+    async function json(path) {
+      const response = await fetch(`${api}${path}`);
+      if (!response.ok) throw new Error(`${path} ${response.status}`);
+      return response.json();
+    }
+
+    function renderFunnel(data) {
+      const max = Math.max(1, ...data.stages.map(stage => stage.count));
+      document.getElementById("funnel").innerHTML = data.stages.map(stage => `
+        <div class="funnel-row">
+          <strong>${stageLabels[stage.stage] || stage.stage}</strong>
+          <div class="bar-track"><div class="bar" style="width:${(stage.count / max) * 100}%"></div></div>
+          <span>${stage.count}</span>
+        </div>
+        <div class="small">Drop-off after this stage: ${stage.dropoff_pct}%</div>
+      `).join("");
+    }
+
+    function renderHeatmap(rows) {
+      const fallback = ["SKINCARE", "MOISTURISER", "FRAGRANCE", "BILLING"];
+      const byZone = Object.fromEntries(rows.map(row => [row.zone, row]));
+      document.getElementById("map").innerHTML = fallback.map(zone => {
+        const row = byZone[zone] || { visits: 0, intensity: 0, avg_dwell_sec: 0, data_confidence: "LOW" };
+        const tint = `linear-gradient(135deg, rgba(113,48,111,${0.05 + (row.intensity || 0) / 260}), rgba(19,121,91,${0.04 + (row.intensity || 0) / 330}))`;
+        return `<div class="zone" style="background:${tint}">
+          <strong>${zone}</strong>
+          <span>${row.visits} visits | ${row.avg_dwell_sec}s avg dwell | ${row.data_confidence}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAnomalies(rows) {
+      document.getElementById("anomalies").innerHTML = rows.length ? rows.map(row => `
+        <div class="anomaly ${row.severity}">
+          <strong>${row.severity} - ${row.type}</strong>
+          <div>${row.suggested_action}</div>
+          <div class="small">Observed ${row.metric}: ${row.observed}${row.expected === null ? "" : `, expected ${row.expected}`}</div>
+        </div>
+      `).join("") : `<span class="small">No active anomalies. Store operations look stable.</span>`;
+    }
+
+    async function refresh() {
+      try {
+        const [metrics, funnel, heatmap, anomalies, health] = await Promise.all([
+          json(`/stores/${storeId}/metrics`),
+          json(`/stores/${storeId}/funnel`),
+          json(`/stores/${storeId}/heatmap`),
+          json(`/stores/${storeId}/anomalies`),
+          json(`/health`)
+        ]);
+        document.getElementById("visitors").textContent = metrics.unique_visitors;
+        document.getElementById("conversion").textContent = pct(metrics.conversion_rate);
+        document.getElementById("hero-conversion").textContent = pct(metrics.conversion_rate);
+        document.getElementById("converted").textContent = `${metrics.converted_visitors} converted visitors`;
+        document.getElementById("queue").textContent = metrics.queue_depth;
+        document.getElementById("confidence").textContent = metrics.data_confidence;
+        document.getElementById("quality").textContent = `${metrics.data_quality.session_count} sessions, avg confidence ${metrics.data_quality.avg_confidence}`;
+        const storeHealth = health.stores[storeId]?.status || "NO EVENTS";
+        document.getElementById("health").textContent = storeHealth;
+        document.getElementById("dot").style.background = storeHealth === "STALE_FEED" ? "var(--red)" : "var(--green)";
+        renderFunnel(funnel);
+        renderHeatmap(heatmap);
+        renderAnomalies(anomalies);
+      } catch (error) {
+        document.getElementById("health").textContent = "API offline";
+        document.getElementById("dot").style.background = "var(--red)";
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>

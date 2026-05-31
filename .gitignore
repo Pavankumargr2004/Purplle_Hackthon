@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.coverage
+*.sqlite3
+data/
+sample_data/generated_events.jsonl
+sample_data/challenge_events.jsonl
+sample_data/converted_pos.csv
+*.pyc
+.env
